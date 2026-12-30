@@ -1,0 +1,45 @@
+name: Deploy Cavehunter-Godot to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.8 & Web Export Templates
+        run: |
+          python3 -c '
+          import urllib.request, json
+          api = "https://" + "api." + "github" + ".com/repos/godotengine/godot-builds/releases/tags/4.8-stable"
+          data = json.loads(urllib.request.urlopen(api).read())
+          for a in data["assets"]:
+              if a["name"].endswith("linux.x86_64.zip"):
+                  urllib.request.urlretrieve(a["browser_download_url"], "godot.zip")
+              elif a["name"].endswith("export_templates.tpz"):
+                  urllib.request.urlretrieve(a["browser_download_url"], "tpl.tpz")
+          '
+          unzip -q godot.zip
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          unzip -q tpl.tpz -d tpl
+          mv tpl/templates/* ~/.local/share/godot/export_templates/4.8.stable/
+      - name: Export Web Build
+        run: |
+          mkdir -p web_out
+          ./Godot_v4.8-stable_linux.x86_64 --headless --export-release "Web" web_out/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web_out
+      - id: deployment
+        uses: actions/deploy-pages@v4

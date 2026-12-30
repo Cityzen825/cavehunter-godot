@@ -20,3 +20,16 @@ A faithful Godot 4.8 recreation of the classic 2003 Shockwave 3D tunnel-flight a
 ## Downloads & Browser Play
 - **Play in Browser:** Hosted via GitHub Pages from `/docs`.
 - **Linux & Windows Standalone Binaries:** Download `Cavehunter-Godot.x86_64` and `Cavehunter-Godot.exe` from the **Releases** tab.
+
+From the original:
+
+In outer space no one can hear you crash...
+ --- * Cavehunter * ---
+
+Welcome to the narrow caves and tunnels of outer space! Prepare yourself for a 3D journey only a few people master.
+
+The mission is simple: Get your ship through to the other side as fast as possible without hitting the walls or rocks.
+
+You control your ship with the arrow keys and increase the speed with the SHIFT key.
+
+This game works best if you have a good 3D card. You can set your 3D support under "Settings. DirectX 7 or OpenGL is recommended.

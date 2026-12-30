@@ -21,7 +21,7 @@ A faithful Godot 4.8 recreation of the classic 2003 Shockwave 3D tunnel-flight a
 - **Play in Browser:** Hosted via GitHub Pages from `/docs`.
 - **Linux & Windows Standalone Binaries:** Download `Cavehunter-Godot.x86_64` and `Cavehunter-Godot.exe` from the **Releases** tab.
 
-From the original:
+From the original at http://www.shockplay.com/:
 
 In outer space no one can hear you crash...
  --- * Cavehunter * ---

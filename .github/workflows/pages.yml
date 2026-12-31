@@ -22,10 +22,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download 4.8-stable --repo godotengine/godot-builds --pattern "*linux.x86_64.zip" --pattern "*export_templates.tpz"
-          unzip -q "*linux.x86_64.zip"
+          gh release download 4.8-stable --repo godotengine/godot-builds --pattern "Godot_v4.8-stable_linux.x86_64.zip" --pattern "Godot_v4.8-stable_export_templates.tpz"
+          unzip -q -o Godot_v4.8-stable_linux.x86_64.zip
           mkdir -p ~/.local/share/godot/export_templates/4.8.stable
-          unzip -q "*export_templates.tpz" -d tpl
+          unzip -q -o Godot_v4.8-stable_export_templates.tpz -d tpl
           mv tpl/templates/* ~/.local/share/godot/export_templates/4.8.stable/
       - name: Export Web Build
         run: |

@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir -p web_out
           ./Godot_v4.8-stable_linux.x86_64 --headless --export-release "Web" web_out/index.html
+          cp favicon.ico web_out/favicon.ico
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web_out

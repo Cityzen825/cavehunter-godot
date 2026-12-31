@@ -1,3 +1,6 @@
+Play it in the browser at:
+https://cityzen825.github.io/cavehunter-godot/
+
 # Cavehunter-Godot
 
 A faithful Godot 4.8 recreation of the classic 2003 Shockwave 3D tunnel-flight arcade game **Cavehunter**, featuring original faceted cave shading, 120 BPM beat-quantized gapless audio, dual color themes, persistent Top 5 high scores, full gamepad + motion controls, and browser touch support.

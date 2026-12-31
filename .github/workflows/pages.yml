@@ -19,20 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install Godot 4.8 & Web Export Templates
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 -c '
-          import urllib.request, json
-          api = "https://" + "api." + "github" + ".com/repos/godotengine/godot-builds/releases/tags/4.8-stable"
-          data = json.loads(urllib.request.urlopen(api).read())
-          for a in data["assets"]:
-              if a["name"].endswith("linux.x86_64.zip"):
-                  urllib.request.urlretrieve(a["browser_download_url"], "godot.zip")
-              elif a["name"].endswith("export_templates.tpz"):
-                  urllib.request.urlretrieve(a["browser_download_url"], "tpl.tpz")
-          '
-          unzip -q godot.zip
+          gh release download 4.8-stable --repo godotengine/godot-builds --pattern "*linux.x86_64.zip" --pattern "*export_templates.tpz"
+          unzip -q "*linux.x86_64.zip"
           mkdir -p ~/.local/share/godot/export_templates/4.8.stable
-          unzip -q tpl.tpz -d tpl
+          unzip -q "*export_templates.tpz" -d tpl
           mv tpl/templates/* ~/.local/share/godot/export_templates/4.8.stable/
       - name: Export Web Build
         run: |

@@ -466,6 +466,8 @@ func _closest_point_on_tunnel(pos: Vector3) -> Vector3:
 	return b + u.dot(e) * e
 
 func _process(delta: float) -> void:
+	if OS.has_feature("web") and music_player and music_player.stream and not music_player.playing and not get_tree().paused and not show_scores and (state == State.IDLE or state == State.BROKEN_SHIP):
+		_play_next_web_music()
 	var f1_now := Input.is_key_pressed(KEY_F1)
 	if f1_now and not _f1_was_pressed:
 		show_hud = not show_hud
@@ -874,18 +876,21 @@ func _setup_audio() -> void:
 			queue_spec.append({"path": loop_paths[0], "loops": 4})
 	queue_spec.append({"path": "res://assets/audio/snd-485.wav", "loops": 16})
 
+	if OS.has_feature("web"):
+		music_queue = queue_spec
+		music_player.finished.connect(_play_next_web_music)
+		_load_next_web_stem()
+		return
+
 	var cache := {}
 	var combined := PackedByteArray()
 	for item in queue_spec:
 		var path: String = item["path"]
-		if not cache.has(path) and FileAccess.file_exists(path):
-			var raw := FileAccess.get_file_as_bytes(path)
-			var pos := 12
-			while pos + 8 <= raw.size():
-				var cid := raw.slice(pos, pos + 4).get_string_from_ascii()
-				var csize := raw.decode_u32(pos + 4)
-				if cid == "data":
-					var pcm := raw.slice(pos + 8, pos + 8 + csize)
+		if not cache.has(path) and ResourceLoader.exists(path):
+			var wav := load(path) as AudioStreamWAV
+			if wav and wav.data.size() > 0:
+				for _once in range(1):
+					var pcm := wav.data.duplicate()
 					var total_samples := pcm.size() / 2
 					var ramp := mini(352, total_samples / 4)
 					for r in range(ramp):
@@ -906,8 +911,7 @@ func _setup_audio() -> void:
 							pad.resize(target_bytes - pcm.size())
 							pcm.append_array(pad)
 					cache[path] = pcm
-					break
-				pos += 8 + csize + (csize & 1)
+
 		if cache.has(path):
 			var chunk: PackedByteArray = cache[path]
 			for _l in range(item["loops"]):
@@ -1239,3 +1243,20 @@ func _toggle_high_scores() -> void:
 		hud_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		hud_label.add_theme_font_size_override("font_size", 22)
 		_sync_hud_visibility()
+
+func _load_next_web_stem() -> void:
+	if music_loops_left <= 0:
+		if music_queue.is_empty():
+			return
+		var next_item: Dictionary = music_queue.pop_front()
+		var st := load(str(next_item["path"])) as AudioStreamWAV
+		if st:
+			st.loop_mode = AudioStreamWAV.LOOP_DISABLED
+			music_player.stream = st
+		music_loops_left = int(next_item["loops"])
+
+func _play_next_web_music() -> void:
+	_load_next_web_stem()
+	if music_player.stream:
+		music_loops_left -= 1
+		music_player.play()
